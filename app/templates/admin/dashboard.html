@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Dashboard{% endblock %}{% block content %}{% set heading='Dashboard administrativo' %}{% set admin=true %}{% include '_dashboard.html' %}
+<div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white py-3 fw-semibold">Auditoría reciente</div><div class="list-group list-group-flush">{% for log in stats.logs %}<div class="list-group-item"><strong>{{ log.usuario_nombre or 'Sistema' }}</strong> · {{ log.accion }}<div class="small text-muted">{{ log.descripcion }} · {{ log.created_at[:16]|replace('T',' ') }}</div></div>{% else %}<div class="list-group-item text-muted">Sin registros</div>{% endfor %}</div></div>{% endblock %}
+

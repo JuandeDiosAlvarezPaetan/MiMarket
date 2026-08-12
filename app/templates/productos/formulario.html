@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% macro field_errors(field) %}
+  {% for error in field.errors %}<div class="invalid-feedback d-block" id="{{ field.id }}-error">{{ error }}</div>{% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="form-wrap product-form-page">
+  <nav aria-label="Ruta de navegación" class="mb-3">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('inventory.products') }}">Productos</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ 'Editar' if producto else 'Nuevo' }}</li>
+    </ol>
+  </nav>
+
+  <div class="page-heading align-items-start mb-4">
+    <div>
+      <span class="page-eyebrow">Catálogo de inventario</span>
+      <h1 class="h2 mb-2">{{ title }}</h1>
+      <p class="text-muted mb-0">{{ 'Revisa y actualiza la información guardada.' if producto else 'Completa la información para registrar un producto.' }}</p>
+    </div>
+    {% if producto %}<span class="status-pill {{ 'is-active' if producto.activo else 'is-inactive' }}"><span class="status-dot"></span>{{ 'Activo' if producto.activo else 'Inactivo' }}</span>{% endif %}
+  </div>
+
+  {% if form.errors %}
+  <div class="alert alert-danger" role="alert" tabindex="-1">
+    <strong><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i> Revisa los campos marcados.</strong>
+    <span class="d-block small mt-1">Hay información incompleta o con un formato incorrecto.</span>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate class="product-form">
+    {{ form.hidden_tag() }}
+    <section class="card form-section border-0 shadow-sm mb-4" aria-labelledby="identificacion-title">
+      <div class="card-body p-4 p-lg-5">
+        <div class="section-heading">
+          <div class="section-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></div>
+          <div><h2 class="h5 mb-1" id="identificacion-title">Identificación</h2><p class="text-muted small mb-0">Datos que ayudan a encontrar y clasificar el producto.</p></div>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-md-4">
+            {{ form.codigo.label(class='form-label required-label') }}
+            {{ form.codigo(class='form-control' + (' is-invalid' if form.codigo.errors else ''), placeholder='Ej. BEB-001', autocomplete='off', aria_describedby='codigo-help codigo-error') }}
+            <div class="form-text" id="codigo-help">Debe ser único en el catálogo.</div>{{ field_errors(form.codigo) }}
+          </div>
+          <div class="col-md-4">
+            {{ form.codigo_barras.label(class='form-label') }}
+            {{ form.codigo_barras(class='form-control' + (' is-invalid' if form.codigo_barras.errors else ''), placeholder='Ej. 7750123456789', inputmode='numeric', autocomplete='off') }}
+            <div class="form-text">Opcional. Código comercial leído por el scanner.</div>{{ field_errors(form.codigo_barras) }}
+          </div>
+          <div class="col-md-4">
+            {{ form.nombre.label(class='form-label required-label') }}
+            {{ form.nombre(class='form-control' + (' is-invalid' if form.nombre.errors else ''), placeholder='Nombre visible del producto', autocomplete='off') }}{{ field_errors(form.nombre) }}
+          </div>
+          <div class="col-md-6">
+            {{ form.categoria_id.label(class='form-label required-label') }}
+            {{ form.categoria_id(class='form-select' + (' is-invalid' if form.categoria_id.errors else '')) }}{{ field_errors(form.categoria_id) }}
+          </div>
+          <div class="col-12">
+            {{ form.descripcion.label(class='form-label') }}
+            {{ form.descripcion(class='form-control' + (' is-invalid' if form.descripcion.errors else ''), rows=3, placeholder='Presentación, marca u otros detalles útiles') }}
+            <div class="form-text">Opcional. Evita incluir información sensible.</div>{{ field_errors(form.descripcion) }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-section border-0 shadow-sm mb-4" aria-labelledby="imagen-title">
+      <div class="card-body p-4 p-lg-5">
+        <div class="section-heading"><div class="section-icon"><i class="bi bi-image" aria-hidden="true"></i></div><div><h2 class="h5 mb-1" id="imagen-title">Imagen</h2><p class="text-muted small mb-0">Ayuda a identificar el producto rápidamente en el POS.</p></div></div>
+        <div class="row g-4 mt-1 align-items-center">
+          <div class="col-md-3 text-center">
+            {% if producto and producto.imagen_url %}<img src="{{ producto.imagen_url }}" alt="Imagen actual de {{ producto.nombre }}" class="product-image-preview">{% else %}<span class="product-placeholder product-image-preview"><i class="bi bi-box-seam"></i></span>{% endif %}
+          </div>
+          <div class="col-md-9">{{ form.imagen.label(class='form-label') }}{{ form.imagen(class='form-control' + (' is-invalid' if form.imagen.errors else ''), accept='image/jpeg,image/png,image/webp') }}<div class="form-text">JPEG, PNG o WebP. Máximo 2 MB.{% if producto and producto.imagen_path %} Si seleccionas otra, reemplazará la actual.{% endif %}</div>{{ field_errors(form.imagen) }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-section border-0 shadow-sm mb-4" aria-labelledby="comercial-title">
+      <div class="card-body p-4 p-lg-5">
+        <div class="section-heading">
+          <div class="section-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
+          <div><h2 class="h5 mb-1" id="comercial-title">Precios y control</h2><p class="text-muted small mb-0">Valores comerciales y límites para las alertas.</p></div>
+        </div>
+        <div class="row g-4 mt-1">
+          <div class="col-md-4">
+            {{ form.precio_compra.label(class='form-label required-label') }}
+            <div class="input-group has-validation"><span class="input-group-text">S/</span>{{ form.precio_compra(class='form-control' + (' is-invalid' if form.precio_compra.errors else ''), min='0', step='0.01', inputmode='decimal') }}{{ field_errors(form.precio_compra) }}</div>
+          </div>
+          <div class="col-md-4">
+            {{ form.precio_venta.label(class='form-label required-label') }}
+            <div class="input-group has-validation"><span class="input-group-text">S/</span>{{ form.precio_venta(class='form-control' + (' is-invalid' if form.precio_venta.errors else ''), min='0', step='0.01', inputmode='decimal') }}{{ field_errors(form.precio_venta) }}</div>
+          </div>
+          <div class="col-md-4">
+            {{ form.stock_minimo.label(class='form-label required-label') }}
+            {{ form.stock_minimo(class='form-control' + (' is-invalid' if form.stock_minimo.errors else ''), min='0', inputmode='numeric') }}
+            <div class="form-text">Se mostrará una alerta al llegar a este valor.</div>{{ field_errors(form.stock_minimo) }}
+          </div>
+          <div class="col-md-6">
+            {{ form.fecha_vencimiento.label(class='form-label') }}
+            {{ form.fecha_vencimiento(class='form-control' + (' is-invalid' if form.fecha_vencimiento.errors else '')) }}
+            <div class="form-text">Déjalo vacío si el producto no vence.</div>{{ field_errors(form.fecha_vencimiento) }}
+          </div>
+          {% if producto %}
+          <div class="col-md-6">
+            <label class="form-label">Stock actual</label>
+            <div class="readonly-value"><strong>{{ producto.stock }}</strong> unidades <a href="{{ url_for('inventory.movement', product_id=producto.id) }}">Registrar movimiento</a></div>
+            <div class="form-text"><i class="bi bi-lock me-1" aria-hidden="true"></i>El stock no se cambia desde este formulario.</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions shadow-sm">
+      <a class="btn btn-light" href="{{ url_for('inventory.products') }}"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancelar</a>
+      {{ form.submit(class='btn btn-success px-4', value='Guardar cambios' if producto else 'Crear producto') }}
+    </div>
+  </form>
+</div>
+{% endblock %}

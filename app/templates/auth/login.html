@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Acceso administrativo' if admin else 'Acceso de empleados' }}{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card shadow-lg">
+    <aside class="auth-brand-panel">
+      <img src="{{ url_for('static', filename='img/logo-mimarket.png') }}" alt="Logo de MiMarket" class="brand-logo brand-logo-access">
+      <div>
+        <span class="auth-kicker">Inventario inteligente</span>
+        <h1>MiMarket</h1>
+        <p>Controla productos, movimientos y alertas desde un solo lugar.</p>
+      </div>
+      <div class="auth-benefits" aria-label="Beneficios del sistema">
+        <span><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Información centralizada</span>
+        <span><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Alertas oportunas</span>
+        <span><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Acceso según tu rol</span>
+      </div>
+    </aside>
+
+    <section class="auth-form-panel" aria-labelledby="login-title">
+      <div class="auth-form-header">
+        <span class="role-chip"><i class="bi bi-{{ 'shield-lock' if admin else 'person-badge' }}" aria-hidden="true"></i> {{ 'Administrador' if admin else 'Empleado' }}</span>
+        <h2 id="login-title">{{ 'Panel administrativo' if admin else 'Bienvenido de nuevo' }}</h2>
+        <p>{{ 'Ingresa con una cuenta administradora.' if admin else 'Ingresa para continuar con la operación diaria.' }}</p>
+      </div>
+
+      <form method="post" novalidate class="auth-form">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.correo.label(class='form-label') }}
+          <div class="input-icon-wrap"><i class="bi bi-envelope" aria-hidden="true"></i>{{ form.correo(class='form-control form-control-lg' + (' is-invalid' if form.correo.errors else ''), autocomplete='email', placeholder='nombre@empresa.com') }}</div>
+          {% for error in form.correo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+          {{ form.password.label(class='form-label') }}
+          <div class="input-icon-wrap"><i class="bi bi-lock" aria-hidden="true"></i>{{ form.password(class='form-control form-control-lg' + (' is-invalid' if form.password.errors else ''), autocomplete='current-password', placeholder='Tu contraseña') }}</div>
+          {% for error in form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        {{ form.submit(class='btn btn-primary-brand btn-lg w-100', value='Ingresar a MiMarket') }}
+      </form>
+
+      <a class="auth-switch" href="{{ url_for('auth.login') if admin else url_for('admin.dashboard') }}">
+        <i class="bi bi-arrow-left-right" aria-hidden="true"></i> {{ 'Ir al acceso de empleados' if admin else 'Ir al acceso administrativo' }}
+      </a>
+    </section>
+  </div>
+</div>
+{% endblock %}

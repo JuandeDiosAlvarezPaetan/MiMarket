@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="page-eyebrow">Operaciones</span><h1 class="h2 mb-1">Historial de ventas</h1><p class="text-muted mb-0">Consulta comprobantes y responsables.</p></div><a class="btn btn-success" href="{{ url_for('sales.new') }}"><i class="bi bi-cart-plus me-1"></i>Nueva venta</a></div>
+<form class="card card-body border-0 shadow-sm mb-3" method="get"><div class="row g-2">
+  <div class="col-md"><label class="form-label small" for="numero">Número</label><input id="numero" class="form-control" name="numero" value="{{ request.args.get('numero','') }}" placeholder="V-000001"></div>
+  {% if usuarios %}<div class="col-md"><label class="form-label small" for="usuario">Usuario</label><select id="usuario" class="form-select" name="usuario"><option value="">Todos</option>{% for u in usuarios %}<option value="{{ u.id }}" {{ 'selected' if request.args.get('usuario') == u.id|string }}>{{ u.nombres }} {{ u.apellidos }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-md"><label class="form-label small" for="fecha">Fecha</label><input id="fecha" type="date" class="form-control" name="fecha" value="{{ request.args.get('fecha','') }}"></div>
+  <div class="col-md"><label class="form-label small" for="estado">Estado</label><select id="estado" class="form-select" name="estado"><option value="">Todos</option><option value="completada" {{ 'selected' if request.args.get('estado') == 'completada' }}>Completada</option><option value="anulada" {{ 'selected' if request.args.get('estado') == 'anulada' }}>Anulada</option></select></div>
+  <div class="col-md-auto d-grid align-self-end"><button class="btn btn-outline-success">Filtrar</button></div>
+</div></form>
+<div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Número</th><th>Fecha</th><th>Usuario</th><th>Productos</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>{% for v in ventas %}<tr><td><strong>{{ v.numero_venta }}</strong></td><td>{{ v.created_at[:16]|replace('T',' ') }}</td><td>{{ (v.usuarios or {}).nombres }} {{ (v.usuarios or {}).apellidos }}</td><td>{{ v.cantidad_items }}</td><td>S/ {{ '%.2f'|format(v.total|float) }}</td><td><span class="badge text-bg-{{ 'success' if v.estado == 'completada' else 'secondary' }}">{{ v.estado|capitalize }}</span></td><td class="text-end"><a class="btn btn-sm btn-outline-success" href="{{ url_for('sales.detail', sale_id=v.id) }}">Ver detalle</a></td></tr>{% else %}<tr><td colspan="7" class="empty-state">No se encontraron ventas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

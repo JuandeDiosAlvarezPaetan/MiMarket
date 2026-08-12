@@ -1,0 +1,12 @@
+.env
+.venv/
+.venv-win/
+.venv-*/
+venv/
+.vercel/
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.coverage
+htmlcov/

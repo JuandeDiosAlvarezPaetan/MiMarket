@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Página no encontrada{% endblock %}
+{% block content %}
+<div class="error-page">
+  <img src="{{ url_for('static', filename='img/logo-mimarket.png') }}" alt="Logo de MiMarket" class="brand-logo brand-logo-error">
+  <span class="error-code">Error 404</span>
+  <h1>No encontramos esta página</h1>
+  <p>Puede que el enlace haya cambiado o que el recurso ya no esté disponible.</p>
+  <a class="btn btn-primary-brand" href="{{ url_for('auth.index') }}"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Volver a MiMarket</a>
+</div>
+{% endblock %}

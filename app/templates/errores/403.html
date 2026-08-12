@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Acceso denegado{% endblock %}
+{% block content %}
+<div class="error-page">
+  <img src="{{ url_for('static', filename='img/logo-mimarket.png') }}" alt="Logo de MiMarket" class="brand-logo brand-logo-error">
+  <span class="error-code">Error 403</span>
+  <h1>Acceso denegado</h1>
+  <p>{{ detalle or 'Tu cuenta no tiene permisos para realizar esta acción.' }}</p>
+  <a class="btn btn-primary-brand" href="{{ url_for('auth.index') }}"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Volver a MiMarket</a>
+</div>
+{% endblock %}

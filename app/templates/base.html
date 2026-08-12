@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Inicio{% endblock %} · MiMarket</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-mimarket.png') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+</head>
+<body>
+{% if session.get('user') %}
+{% set endpoint = request.endpoint or '' %}
+<nav class="navbar navbar-expand-lg navbar-dark app-header sticky-top shadow-sm" aria-label="Navegación principal">
+  <div class="container-fluid px-lg-4">
+    <a class="navbar-brand" href="{{ url_for('admin.dashboard') if session.user.rol == 'administrador' else url_for('auth.panel') }}" aria-label="Ir al inicio de MiMarket">
+      <img src="{{ url_for('static', filename='img/logo-mimarket.png') }}" alt="Logo de MiMarket" class="brand-logo brand-logo-compact">
+      <span>MiMarket</span>
+    </a>
+    <div class="navbar-context" aria-current="page">
+      <span class="navbar-context-divider" aria-hidden="true"></span>
+      <span class="navbar-context-title">{{ self.title() }}</span>
+    </div>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="menu" class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-lg-4 me-auto">
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'sales.new' }}" href="{{ url_for('sales.new') }}" {{ 'aria-current=page' if endpoint == 'sales.new' }}><i class="bi bi-cart3 me-1"></i>POS</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint.startswith('sales.') and endpoint != 'sales.new' }}" href="{{ url_for('sales.history') }}" {{ 'aria-current=page' if endpoint.startswith('sales.') and endpoint != 'sales.new' }}>Ventas</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint.startswith('inventory.product') or endpoint == 'inventory.products' }}" href="{{ url_for('inventory.products') }}" {{ 'aria-current=page' if endpoint.startswith('inventory.product') or endpoint == 'inventory.products' }}>Productos</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'inventory.low_stock' }}" href="{{ url_for('inventory.low_stock') }}" {{ 'aria-current=page' if endpoint == 'inventory.low_stock' }}>Stock bajo</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'inventory.expirations' }}" href="{{ url_for('inventory.expirations') }}" {{ 'aria-current=page' if endpoint == 'inventory.expirations' }}>Vencimientos</a></li>
+        {% if session.user.rol == 'administrador' %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint.startswith('admin.user') }}" href="{{ url_for('admin.users') }}" {{ 'aria-current=page' if endpoint.startswith('admin.user') }}>Usuarios</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint.startswith('admin.categor') }}" href="{{ url_for('admin.categories') }}" {{ 'aria-current=page' if endpoint.startswith('admin.categor') }}>Categorías</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if endpoint == 'admin.logs' }}" href="{{ url_for('admin.logs') }}" {{ 'aria-current=page' if endpoint == 'admin.logs' }}>Auditoría</a></li>
+        {% endif %}
+      </ul>
+      <div class="user-menu d-flex align-items-center gap-3 mt-3 mt-lg-0">
+        <div class="navbar-user text-lg-end">
+          <span class="d-block"><i class="bi bi-person-circle" aria-hidden="true"></i> {{ session.user.nombre }}</span>
+          <small>{{ session.user.rol|capitalize }}</small>
+        </div>
+        <form method="post" action="{{ url_for('admin.logout') if session.user.rol == 'administrador' else url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-light btn-sm" type="submit" title="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span class="d-lg-none d-xl-inline">Salir</span></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+<main class="container-fluid container-xl py-4" id="contenido-principal">
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% for category,message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+      <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category in ('warning','danger') else 'info-circle' }} me-2" aria-hidden="true"></i>{{ message }}
+      <button class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar mensaje"></button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="app-footer py-4">
+  <div class="container-xl d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <span class="footer-brand">MiMarket</span>
+    <span>Inventario claro, decisiones rápidas.</span>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

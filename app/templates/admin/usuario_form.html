@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% macro errors(field) %}
+  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="form-wrap">
+  <nav aria-label="Ruta de navegación" class="mb-3"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Usuarios</a></li><li class="breadcrumb-item active">{{ 'Nuevo' if is_new else 'Editar' }}</li></ol></nav>
+  <div class="page-heading align-items-start"><div><span class="page-eyebrow">Administración de accesos</span><h1 class="h2 mb-1">{{ title }}</h1><p class="text-muted mb-0">{{ 'Crea una cuenta y asigna su nivel de acceso.' if is_new else 'Actualiza los datos y permisos de la cuenta.' }}</p></div></div>
+  {% if form.errors %}<div class="alert alert-danger" role="alert"><strong>Revisa los campos marcados.</strong><span class="d-block small mt-1">El usuario todavía no ha sido guardado.</span></div>{% endif %}
+  <div class="card border-0 shadow-sm"><form class="card-body p-4 p-lg-5" method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row g-4">
+      <div class="col-md-6">{{ form.nombres.label(class='form-label required-label') }}{{ form.nombres(class='form-control' + (' is-invalid' if form.nombres.errors else ''), autocomplete='given-name', autofocus=true) }}{{ errors(form.nombres) }}</div>
+      <div class="col-md-6">{{ form.apellidos.label(class='form-label required-label') }}{{ form.apellidos(class='form-control' + (' is-invalid' if form.apellidos.errors else ''), autocomplete='family-name') }}{{ errors(form.apellidos) }}</div>
+      <div class="col-md-8">{{ form.correo.label(class='form-label required-label') }}{{ form.correo(class='form-control' + (' is-invalid' if form.correo.errors else ''), autocomplete='email', placeholder='persona@empresa.com') }}<div class="form-text">El correo se guardará en minúsculas y debe ser único.</div>{{ errors(form.correo) }}</div>
+      <div class="col-md-4">{{ form.rol_id.label(class='form-label required-label') }}{{ form.rol_id(class='form-select' + (' is-invalid' if form.rol_id.errors else '')) }}{{ errors(form.rol_id) }}</div>
+      {% if is_new %}<div class="col-12">{{ form.password.label(class='form-label required-label') }}{{ form.password(class='form-control' + (' is-invalid' if form.password.errors else ''), autocomplete='new-password') }}<div class="form-text">Mínimo 8 caracteres, al menos una letra y un número. El usuario debe cambiarla antes de producción.</div>{{ errors(form.password) }}</div>{% endif %}
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-light" href="{{ url_for('admin.users') }}">Cancelar</a>{{ form.submit(class='btn btn-success px-4', value='Crear usuario' if is_new else 'Guardar cambios') }}</div>
+  </form></div>
+</div>
+{% endblock %}

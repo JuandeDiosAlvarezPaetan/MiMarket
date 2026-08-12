@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Punto de venta{% endblock %}
+{% block content %}
+<div class="page-heading mb-4">
+  <div><span class="page-eyebrow">Ventas</span><h1 class="h2 mb-1">Punto de venta</h1><p class="text-muted mb-0">Escanea, agrega productos y cobra en pocos pasos.</p></div>
+  <a class="btn btn-outline-success" href="{{ url_for('sales.history') }}"><i class="bi bi-receipt me-1"></i> Historial</a>
+</div>
+
+<div id="pos-alert" class="alert d-none" role="alert" aria-live="polite"></div>
+<div id="sale-success" class="sale-success d-none" role="status" aria-live="polite"></div>
+
+<div class="row g-4 pos-layout">
+  <section class="col-lg-7" aria-labelledby="products-heading">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body p-4">
+        <label class="form-label" for="barcode-input"><i class="bi bi-upc-scan me-1"></i> Escanear o ingresar código de barras</label>
+        <div class="input-group input-group-lg">
+          <input id="barcode-input" class="form-control scanner-input" maxlength="100" autocomplete="off" placeholder="Escanea y presiona Enter" autofocus>
+          <button id="barcode-submit" class="btn btn-success" type="button">Agregar</button>
+        </div>
+        <div class="form-text">El campo recupera el foco después de cada lectura.</div>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 pb-2">
+        <h2 class="h5" id="products-heading">Productos disponibles</h2>
+        <div class="input-icon-wrap mt-3"><i class="bi bi-search"></i><input id="product-search" class="form-control" autocomplete="off" placeholder="Buscar por nombre, código interno o código de barras"></div>
+      </div>
+      <div id="product-results" class="pos-products p-3" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <aside class="col-lg-5" aria-labelledby="cart-heading">
+    <div class="card border-0 shadow-sm pos-cart-card">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center"><h2 class="h5 mb-0" id="cart-heading"><i class="bi bi-cart3 me-1"></i> Carrito</h2><span id="cart-count" class="badge text-bg-success">0 productos</span></div>
+      <div id="cart-items" class="pos-cart-items"><div class="empty-state"><i class="bi bi-basket display-5 d-block mb-2"></i>Escanea o selecciona un producto.</div></div>
+      <div class="card-footer bg-white p-4">
+        <div class="d-flex justify-content-between text-muted mb-2"><span>Subtotal</span><strong id="cart-subtotal">S/ 0.00</strong></div>
+        <div class="d-flex justify-content-between align-items-end pos-total"><span>Total a pagar</span><strong id="cart-total">S/ 0.00</strong></div>
+        <button id="checkout-button" class="btn btn-success btn-lg w-100 mt-4" type="button" disabled><i class="bi bi-check2-circle me-1"></i> Finalizar venta</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="modal fade" id="confirm-sale-modal" tabindex="-1" aria-labelledby="confirm-sale-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="confirm-sale-title">Confirmar venta</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><p class="text-muted">La venta descontará el stock de forma inmediata.</p><div class="confirm-total" id="confirm-total">S/ 0.00</div><div class="text-center text-muted" id="confirm-count">0 productos</div></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button id="confirm-sale-button" class="btn btn-success">Confirmar venta</button></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pos.js') }}"></script>{% endblock %}
