@@ -115,7 +115,7 @@ El script solicita nombres, apellidos, correo y contraseña de forma interactiva
 ### Ejecutar
 
 ```powershell
-python app.py
+python index.py
 ```
 
 Abra `http://127.0.0.1:5000`. Empleados ingresan en `/login`; administradores en `/admin`.
@@ -125,8 +125,8 @@ Abra `http://127.0.0.1:5000`. Empleados ingresan en `/login`; administradores en
 La suite usa un repositorio en memoria y no toca Supabase:
 
 ```powershell
-pytest -q
-python -m compileall app scripts
+python -m pytest -q
+python -m compileall app scripts index.py
 ```
 
 Cubre sesión válida e inválida, permisos, productos, imágenes, búsquedas POS, ventas simples y múltiples, cálculo de totales, rollback por stock insuficiente, detalles, movimientos, auditoría y anulación administrativa.
@@ -135,7 +135,7 @@ Cubre sesión válida e inválida, permisos, productos, imágenes, búsquedas PO
 
 1. Suba el repositorio a GitHub sin `.env`.
 2. En Vercel, seleccione **Add New → Project** e importe el repositorio.
-3. No es necesario elegir un framework: Vercel detecta Flask, [`vercel.json`](vercel.json) declara el framework y [`app.py`](app.py) exporta la instancia `app`.
+3. No es necesario elegir un framework: Vercel detecta Flask, [`vercel.json`](vercel.json) declara el framework y [`index.py`](index.py) exporta la instancia `app`.
 4. En **Project Settings → Environment Variables**, configure las cuatro variables indicadas abajo para Production (y Preview si corresponde).
 5. Despliegue. Vercel instala [`requirements.txt`](requirements.txt).
 6. Compruebe `/admin`, inicie sesión y luego revise `/admin/logs`.
@@ -156,7 +156,7 @@ En producción las cookies de sesión usan `Secure`, `HttpOnly` y `SameSite=Lax`
 ## Estructura principal
 
 ```text
-app.py                         # punto de entrada local/Vercel
+index.py                       # punto de entrada local/Vercel
 config.py                      # configuración y validación de entorno
 app/
   blueprints/                  # auth, admin e inventario
