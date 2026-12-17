@@ -1,6 +1,42 @@
-# MiMarket — inventario y punto de venta para minimarket
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/portada-dark.svg">
+  <img src="docs/portada-light.svg" alt="MiMarket: inventario y punto de venta para minimarkets" width="100%">
+</picture>
 
-Sistema web de inventario construido con Flask, Jinja2, Bootstrap 5 y Supabase PostgreSQL. La autenticación y autorización pertenecen por completo a Flask: no usa Supabase Auth, no ofrece registro público y ninguna credencial de base de datos llega al navegador.
+# MiMarket: inventario y punto de venta
+
+Sistema web para que un minimarket venda, controle su stock y sepa qué productos están por agotarse o vencer.
+
+**[Ver aplicación desplegada](https://mi-market-zeta.vercel.app)** (requiere una cuenta; no hay registro público)
+
+![Punto de venta con productos en el carrito](docs/punto-de-venta.png)
+
+<details>
+<summary>Ver el dashboard administrativo</summary>
+
+![Dashboard administrativo con indicadores de stock y ventas](docs/dashboard.png)
+
+</details>
+
+Las capturas usan datos ficticios.
+
+## Objetivos
+
+- Evitar ventas sin stock, incluso con varias cajas operando a la vez.
+- Dejar registro de quién hizo cada movimiento y cada venta.
+- Separar lo que puede hacer un empleado de lo que puede hacer un administrador.
+
+## Tecnologías
+
+| Capa | Herramientas |
+| --- | --- |
+| Backend | Python 3.12, Flask, Flask-WTF |
+| Base de datos | PostgreSQL en Supabase, con funciones PL/pgSQL |
+| Interfaz | Jinja2, Bootstrap 5, JavaScript |
+| Pruebas | Pytest, 41 pruebas sin conexión a la base de datos |
+| Despliegue | Vercel |
+
+La autenticación y la autorización se resuelven en Flask. No usa Supabase Auth y ninguna credencial de base de datos llega al navegador.
 
 ## Arquitectura
 
